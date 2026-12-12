@@ -1,0 +1,11 @@
+import {clockLabel} from './replay-core.mjs';
+export function captionAt(cues,time){
+ if(!cues?.length)return {text:'Caption unavailable for this recording.',state:'unavailable'};
+ const active=cues.find(c=>time>=c.start&&time<c.end);if(active)return {text:active.text,state:'active'};
+ if(time<cues[0].start)return {text:'Captions appear when this audio starts.',state:'waiting'};
+ if(time>=cues.at(-1).end)return {text:cues.at(-1).text,state:'complete'};
+ return {text:'…',state:'pause'};
+}
+export function turnCaptions(turn,relativeTime){return {source:{...captionAt(turn.source_captions,relativeTime),kind:turn.source_caption_kind,language:turn.direction==='en-fr'?'English':'French'},target:{...captionAt(turn.target_captions,relativeTime),kind:turn.target_caption_kind,language:turn.direction==='en-fr'?'French':'English'}};}
+export function callTranscript(call,catalog){const model=id=>catalog.models.find(m=>m.id===id)?.name??id;return ['VocuLar — '+call.scene.title,'Recorded speech replay. Translation transcripts are automatic and may contain errors. Source captions use the source script. Caption timing is approximate; turn-taking gaps are simulated.','',...call.turns.flatMap((t,i)=>[`${i+1}. ${t.direction==='en-fr'?'Agent → customer':'Customer → agent'} · ${model(t.configuration)}`,`${clockLabel(t.sourceAt)} SOURCE (${t.direction==='en-fr'?'English':'French'}; source script)`,t.source_text,`${clockLabel(t.targetOnsetAt)} TRANSLATION (${t.direction==='en-fr'?'French':'English'}; ${t.target_text_kind})`,t.target_text,`Recorded startup ${t.startup.toFixed(3)} s; final lag ${t.final_lag.toFixed(3)} s.`,''])].join('\n');}
+export function allTranscripts(catalog){const scenes=new Map(catalog.scenes.map(s=>[s.id,s.title]));return ['VocuLar — all available recording transcripts','Automatic translated-speech transcripts may contain recognition errors. Source text is the script. These are research recordings, not independent human-certified transcripts.','',...catalog.models.flatMap(m=>Object.entries(catalog.turns[m.id]).flatMap(([scene,turns])=>[`${m.name} · ${m.direction.toUpperCase().replace('-',' → ')} · ${scenes.get(scene)}`,...turns.flatMap((t,i)=>[`${i+1}. SOURCE — ${t.source_text}`,`TRANSLATION (${t.target_text_kind}) — ${t.target_text}`,''])]))].join('\n');}
