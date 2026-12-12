@@ -1,5 +1,5 @@
-# VocuLar conversation replay
+# VocuLar call demo
 
-A static recording demonstration of English–French support calls, with measured per-turn translation timing, captions and transcripts. No model runs on this website.
+https://baligar.github.io/vocular-demo/
 
-Synthetic source voices; simulated turn-taking gaps. Product aliases identify evaluation configurations. Automatic speech captions and tracked fact scores are not independent human or real-telephone acceptance.
+Three selected English–French conversations. Recommended configurations are selected automatically. Recorded translation timing, captions and transcript downloads; no live model inference. Source voices are synthetic and turn-taking gaps are simulated. Captions and meaning-check scores are not independent human certification.
